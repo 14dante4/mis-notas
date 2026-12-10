@@ -76,7 +76,7 @@ select{flex:1;min-width:0;font:inherit;font-size:16px;padding:10px;border:1px so
 <script>
 const W = {EC:.2, E1:.1, E2:.2, E3:.2, EF:.3}, PASS = 10.5, KEY = "misnotas.v1";
 const NUEVO = (name = "", code = "", ciclo = "") => ({name, code, ciclo, E1:"", E2:"", E3:"", EF:"", ec:["","","",""]});
-const CICLOS = ["I","II","III","IV","V","VI","VII","VIII","IX","X"];
+const CICLOS = ["I","II","III","IV","V","VI","VII","VIII","IX","X","XI","XII"];
 // Malla UCSS (Resolución N°154-2024-UCSS-CU/R). Para otra carrera, agregar su lista aquí: un arreglo por ciclo, "Nombre|código".
 const MALLAS = {
   "Ingeniería Civil": [
@@ -162,6 +162,80 @@ const MALLAS = {
     ["Equipos y Maquinarias para la Agroindustria|","Ingeniería de Procesos Agroindustriales II|","Metodología de la Investigación|","Procesamiento Agroindustrial I|","Sistemas Integrados de Gestión|","Fermentaciones Alimentarias|","Producción Agraria Sostenible|"],
     ["Agronegocios y Mercadotecnia Agroindustria|","Biotecnología Aplicada a Procesos Agroindustriales|","Prácticas Pre Profesionales|","Procesamiento Agroindustrial II|","Seminario de Investigación I|","Simulación de Procesos Agroindustriales|","Normatividad y Procesos para la Calidad e Inocuidad Alimentaria|","Taller de Microbiología de los Alimentos|"],
     ["Diseño de Plantas|","Ética Profesional|","Formulación y Evaluación de Proyectos Agrarios|","Planificación de Producción Agroindustrial|","Seminario de Investigación II|","Técnicas de Comercio Exterior Biocomercio y Desarrollo Sostenible en las Exportaciones|"]
+  ],
+  "Administración y Negocios Internacionales": [
+    ["Actividades I|","Antropología Religiosa|","Inglés I|","Inglés II|","Introducción a las Ciencias Económicas y Administrativas|","Lengua: Comunicación Escrita Académica|","Matemática I|","Matemática Básica I|"],
+    ["Administración General|","Contabilidad General|","Matemática II|","Matemática Básica II|","Redacción Académica|","Teología I|"],
+    ["Análisis Matemático I|","Estadística General|","Fundamentos Financieros|","Inglés III|","Macroeconomía Básica|","Sistemas de Costos|","Teología II|"],
+    ["Aplicativos Financieros|","Derecho Empresarial|","Estadística Aplicada|","Inglés IV|","Marketing|","Microeconomía Básica|","Tendencias de la Administración|"],
+    ["Administración Financiera|","Costos y Presupuestos|","Derecho Laboral|","Econometría Empresarial|","Gestión de Procesos Empresariales|","Gestión del Talento Humano|","Inglés V|","Inglés VI|"],
+    ["Formulación y Evaluación de Proyectos de Inversión|","Fundamentos Cristianos de la Economía y la Empresa|","Gestión de Marketing|","Inglés VII|","Logística|","Metodología de la Investigación|"],
+    ["Envases y Embalajes|","Finanzas Corporativas|","Inglés VIII|","Inglés IX|","Investigación de Mercados|","Sistemas de Gestión de Calidad|","Curso Electivo|"],
+    ["Administración de Operaciones|","Dirección Estratégica|","Inglés X|","Marketing Internacional|","Proyectos de Inversión - Plan de Negocios|","Curso Electivo|"],
+    ["Costos y Cotizaciones Internacionales|","Práctica Pre Profesional I|","Seminario de Investigación I|","Curso Electivo|"],
+    ["Gestión de Importaciones y Exportaciones|","Práctica Pre Profesional II|","Seminario de Investigación II|","Curso Electivo|"]
+  ],
+  "Contabilidad y Finanzas": [
+    ["Actividades I|","Antropología Religiosa|","Lengua: Comunicación Escrita Académica|","Matemática Básica I|","Matemática 1|","Introducción a las Ciencias Económicas y Administrativas|","Inglés I|","Inglés II|"],
+    ["Redacción Académica|","Administración General|","Teología I|","Matemática II|","Contabilidad General|","Economía|"],
+    ["Análisis Matemático I|","Contabilidad Comercial|","Teología II|","Estadística General|","Informática para los Negocios|","Macroeconomía Básica|","Inglés III|"],
+    ["Contabilidad Intermedia|","Derecho Empresarial|","Sistemas de Costos|","Estadística Aplicada|","Microeconomía Básica|","Inglés IV|","Marketing|"],
+    ["Costos y Presupuestos|","Métodos Cuantitativos Empresariales|","Matemática Financiera|","Contabilidad Industrial|","Derecho Tributario|","Derecho Laboral|","Inglés V|","Inglés VI|"],
+    ["Impuesto a la Renta|","Fundamentos Cristianos de la Economía y la Empresa|","Contabilidad Superior I|","Metodología de la Investigación|","Administración Financiera|","Inglés VII|"],
+    ["Formulación y Evaluación de Proyectos de Inversión|","Finanzas Corporativas|","Impuestos Indirectos y Tributación Municipal|","Contabilidad Superior II|","Ética Profesional - Contabilidad|","Inglés VIII|","Inglés IX|"],
+    ["Sistema de Control Interno|","Dirección Estratégica|","Finanzas Internacionales|","Inglés X|","Curso Electivo I|","Curso Electivo II|"],
+    ["Seminario de Investigación I|","Práctica Preprofesional I - con Auditoria Financiera I|","Banca e Instrumentos Financieros|","Curso Electivo III|"],
+    ["Curso de Trabajo de Investigación - Seminario de Investigación II|","Contabilidad Gerencial|","Gerencia Financiera|","Curso Electivo IV|"]
+  ],
+  "Derecho": [
+    ["Antropología Religiosa|","Axiología|","Inglés I|","Introducción a la Filosofía|","Introducción al Derecho I|","Lengua: Comunicación Escrita Académica|","Matemática Básica I|"],
+    ["Cultura y Sociedad|","Inglés II|","Introducción al Derecho II|","Lógica Jurídica|","Psicología y Derecho|","Redacción Académica|","Teología I|"],
+    ["Derecho Civil I: Título Preliminar y Personas|","Derecho Constitucional I|","Derecho Penal I|","Inglés III|","Sistema Romano - Germánico y Sistema Anglosajón|","Sociología y Derecho|","Teología II|"],
+    ["Derecho Civil II: Acto Jurídico|","Derecho Constitucional II|","Derecho Penal II|","Doctrina Social de la Iglesia|","Inglés IV|","Metodología de la Investigación FDCP|","Teoría General del Proceso|"],
+    ["Economía General|","Derecho Administrativo I|","Derecho Civil III: Familia|","Derecho Procesal Civil I|","Derecho Procesal Penal|","Inglés V|","Medios Alternativos de Resolución de Conflictos|"],
+    ["Derecho Administrativo II|","Derecho Civil IV: Reales|","Derecho Comercial I: Instituciones|","Derecho Laboral General|","Derecho Procesal Civil II|","Derecho Procesal Constitucional|","Inglés VI|"],
+    ["Defensa y Argumentación Jurídica|","Derecho Civil V: Obligaciones|","Derecho Comercial II: Sociedades|","Derecho Laboral Especial|","Derecho Tributario I|","Inglés VII|","Electivo 1|"],
+    ["Derecho Civil VII: Contratos|","Derecho Comercial III: Títulos Valores|","Derecho Internacional Público|","Derecho Tributario II|","Filosofía del Derecho|","Inglés VIII|","Electivo 2|"],
+    ["Derecho Civil VI: Sucesiones|","Derecho Civil VIII: Contratos Típicos|","Deontología Jurídica|","Derecho Internacional Privado|","Derecho Procesal Laboral|","Inglés IX|","Electivo 3|"],
+    ["Derecho Civil IX: Responsabilidad Civil|","Derecho Notarial y Registral|","Derechos Humanos|","Inglés X|","Seminario de Investigación Jurídica|","Electivo 4|","Electivo 5|"],
+    ["Derecho Ambiental|","Derecho Canónico|","Garantías Reales y Comerciales|","Investigación Jurídica I|","Electivo 6|","Electivo 7|"],
+    ["Derecho Bancario y de Seguros|","Derechos de las Personas con Discapacidad|","Legislación Municipal y Regional|","Curso de Trabajo de Investigación - Investigación Jurídica II|","Electivo 8|","Electivo 9|"]
+  ],
+  "Educación Inicial": [
+    ["Actividades I|","Antropología Religiosa|","Ciencias Naturales y Educación Ambiental|","Historia de la Civilización|","Inglés I|","Lengua: Comunicación Escrita Académica|","Matemática Básica I|"],
+    ["Cultura Peruana y Sociedad|","Educación Musical|","Inglés II|","Psicología General|","Redacción Académica|","Teología I|","Teoría de la Educación|"],
+    ["Desarrollo Infantil de 0 - 6 Años|","Didáctica de la Expresión y Apreciación Musical|","Didáctica General|","Inclusión y Atención a la Diversidad|","Inglés III|","Seminario de Literatura|","Teología II|"],
+    ["Atención Temprana I|","Currículo y Planificación Curricular|","Hitos del Arte Universal|","Inglés IV|","Neurociencia y Aprendizaje|","Políticas Públicas y Legislación|","Seminario de Redacción Científica|"],
+    ["Atención Temprana II|","Desarrollo de la Expresión|","Plástica y su Didáctica|","Dramatización y Títeres|","Fundamentos de la Ética|","Gestión Educativa|","Inglés V|","Planificación Curricular en el Ciclo I|","Taller de Observación|"],
+    ["Comunicación para Educación Inicial|","Dificultades y Trastornos Específicos del Aprendizaje en el Aula|","Doctrina Social de la Iglesia Católica|","Educación Psicomotriz para Educación Inicial|","Filosofía de la Educación|","Inglés VI|","Planificación Curricular en el Ciclo II|"],
+    ["Epistemología|","Evaluación del Desarrollo y los Aprendizajes|","Inglés VII|","Literatura Infantil|","Práctica Preprofesional en Educación Inicial I|","Trabajo con Padres y Tutoría|","Gamificación para la Innovación|"],
+    ["Atención Integral de las Habilidades Diferentes en Educación Inicial|","Ciencia y Tecnología para Educación Inicial|","Inglés VIII|","Matemática para Educación Inicial|","Metodología de la Investigación|","Personal Social y Educación Religiosa para Educación Inicial|","Práctica Preprofesional en Educación Inicial II|","Sistema Braille|"],
+    ["Estadística Aplicada a la Educación|","Inglés IX|","Práctica Preprofesional en Educación Inicial III|","Seminario de Investigación I|","Gestión de Proyectos - FCEH|"],
+    ["Inglés X|","Práctica Preprofesional en Educación Inicial IV|","Curso de Trabajo de Investigación - Seminario de Investigación II|","Proyectos de Innovación Pedagógica|"]
+  ],
+  "Enfermería": [
+    ["Antropología Religiosa|","Introducción a la Enfermería|","Lengua: Comunicación Escrita Académica|","Biología|","Química y Bioquímica|","Conceptos Matemáticos|","Actividades I|","Inglés I|"],
+    ["Teología I|","Psicología en la Atención de Enfermería|","Redacción Académica|","Microbiología y Parasitología|","Anatomía|","Física Aplicada a Ciencias de la Salud|","Inglés II|"],
+    ["Teología II|","Proceso de Cuidados en Enfermería|","Estrategias de Prevención y Promoción de la Salud|","Nutrición y Dietética|","Fisiología|","Estadística Aplicada|","Inglés III|"],
+    ["Ética, Deontología y Bioética|","Metodología de la Atención en Enfermería|","Fisiopatología General|","Enfermería en Salud Familiar y Comunitaria|","Epidemiología|","Inglés IV|"],
+    ["Enfermería en Salud del Adulto|","Farmacología y Terapéutica|","Lengua Nativa I|","Metodología de la Investigación|","Inglés V|"],
+    ["Enfermería en Salud de la Mujer y Neonato|","Enfermería en Salud del Adulto Mayor|","Seminario de Investigación I|","Inglés VI|"],
+    ["Enfermería en Salud del Niño y Adolescente|","Gerencia en los Servicios de Salud|","Enfermería en Salud Mental y Psiquiátrica|","Lengua Nativa II|","Inglés VII|"],
+    ["Cuidados Paliativos|","Enfermería en Emergencias, Urgencias y Desastres|","Seminario de Investigación II|","Inglés VIII|"],
+    ["Internado I|","Inglés IX|"],
+    ["Internado II|","Curso de Trabajo de Investigación - Taller de Sustentación de Tesis|","Inglés X|"]
+  ],
+  "Psicología": [
+    ["Biología|","Historia de la Psicología|","Actividades I|","Lengua: Comunicación Escrita Académica|","Antropología Religiosa|","Conceptos Matemáticos|","Inglés I|"],
+    ["Neurociencias|","Psicología General|","Psicología y Dinámica de Grupo|","Redacción Académica|","Teología I|","Inglés II|"],
+    ["Psicofisiología|","Psicología de la Personalidad|","Psicología del Desarrollo Cognitivo|","Psicología del Desarrollo Socio Afectivo|","Teología II|","Estadística Aplicada|","Inglés III|"],
+    ["Neuropsicología|","Técnicas de Entrevista y Observación|","Psicología Humanista|","Psicología Dinámica|","Test Psicométricos de Eficiencia|","Ética, Deontología y Bioética|","Inglés IV|"],
+    ["Psicopatología General|","Evaluación Neuropsicológica|","Test Psicométricos de Personalidad|","Psicología Educativa|","Técnicas de Modificación de Conducta|","Metodología de la Investigación|","Inglés V|","Electivo I|"],
+    ["Psicopatología Avanzada|","Psicología Preventiva|","Técnicas Proyectivas|","Psicolingüística|","Psicología en el Ámbito Familiar|","Seminario de Investigación I|","Inglés VI|"],
+    ["Diagnóstico e Informe Psicológico|","Psicología de la Salud|","Psicología Social y Comunitaria|","Psicología de la Organización y del Trabajo|","Tutoría y Consejería Educativa|","Psicología de la Afectividad y de la Sexualidad|","Electivo II|","Inglés VII|"],
+    ["Psicología Clínica|","Psicoterapia Infantil y del Adolescente|","Psicoterapia Cognitiva|","Terapia Familiar|","Gestión de los Recursos Humanos|","Psicología de la Inclusión Educativa y Social|","Seminario de Investigación II|","Inglés VIII|"],
+    ["Psicología de las Adicciones|","Internado I|","Inglés IX|"],
+    ["Electivo II|","Internado II|","Curso de Trabajo de Investigación - Taller de Sustentación de Tesis|","Inglés X|"]
   ]
 };
 const OTRA = "Otra carrera (cursos a mano)";
