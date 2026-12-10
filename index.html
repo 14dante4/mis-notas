@@ -46,6 +46,12 @@ input.n.low{color:var(--bad)}
 .res small{display:block;color:var(--sub);margin-top:4px}
 .new{width:100%;background:var(--blue);color:#fff;font-weight:600;padding:14px;font-size:17px}
 .foot{color:var(--sub);font-size:12px;text-align:center;margin-top:16px}
+.meta{font-size:12px;color:var(--sub);margin-top:-2px}
+.row{display:flex;gap:8px;margin-top:8px}
+select{flex:1;min-width:0;font:inherit;font-size:16px;padding:10px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--txt)}
+.btn{background:var(--blue);color:#fff;font-weight:600;padding:10px 14px;white-space:nowrap}
+.btn2{width:100%;margin-top:8px;background:var(--card);color:var(--blue);font-weight:600;padding:12px;border:1px solid var(--blue)}
+.hint{color:var(--sub);font-size:14px;text-align:center;padding:8px}
 </style>
 </head>
 <body>
@@ -54,13 +60,39 @@ input.n.low{color:var(--bad)}
   <p>PF = EC 20% + E1 10% + E2 20% + E3 20% + EF 30% · Apruebas con 10.5</p>
 </header>
 <main>
+  <section class="card">
+    <div class="lbl" style="margin-top:0">Tu carrera y ciclo</div>
+    <div class="row"><select id="carrera" aria-label="Carrera"></select></div>
+    <div class="row"><select id="ciclo" aria-label="Ciclo"></select><button class="btn" id="cargar">Poner cursos</button></div>
+  </section>
   <div id="list"></div>
-  <button class="new" id="newc">+ Agregar curso</button>
+  <section class="card">
+    <div class="lbl" style="margin-top:0">¿Llevas un curso de otro ciclo? (por ejemplo, uno que jalaste)</div>
+    <div class="row"><select id="otro" aria-label="Curso de la malla"></select><button class="btn" id="addOtro">Agregar</button></div>
+    <button class="btn2" id="newc">+ Curso escrito a mano</button>
+  </section>
   <p class="foot" id="sync">Tus notas se guardan en este teléfono · funciona sin internet</p>
 </main>
 <script>
 const W = {EC:.2, E1:.1, E2:.2, E3:.2, EF:.3}, PASS = 10.5, KEY = "misnotas.v1";
-const NUEVO = () => ({name:"", E1:"", E2:"", E3:"", EF:"", ec:["","","",""]});
+const NUEVO = (name = "", code = "", ciclo = "") => ({name, code, ciclo, E1:"", E2:"", E3:"", EF:"", ec:["","","",""]});
+const CICLOS = ["I","II","III","IV","V","VI","VII","VIII","IX","X"];
+// Malla UCSS (Resolución N°154-2024-UCSS-CU/R). Para otra carrera, agregar su lista aquí: un arreglo por ciclo, "Nombre|código".
+const MALLAS = {
+  "Ingeniería Civil": [
+    ["Actividades I|","Lengua: Comunicación Escrita Académica|150283","Matemática Básica de Ingeniería|131042","Introducción a la Ingeniería Civil|132178","Antropología Religiosa|170001","Herramientas CAD para Ingeniería Civil|132147","Inglés I|150285"],
+    ["Redacción Académica|150284","Cálculo Diferencial|131043","Química General|261146","Teología I|170009","Geometría Descriptiva|200139","Dibujo de Ingeniería y Arquitectura|132148","Inglés II|150288"],
+    ["Asertividad y Comunicación Efectiva|131016","Cálculo Integral|131044","Física 1|132104","Geología|340094","Algorítmica 1|131014","Teología II|170010","Topografía|132112","Inglés III|150289","Inglés IV|150290"],
+    ["Cálculo Multivariable|132149","Física 2|132105","Materiales de Construcción|132114","Estadística General|160004","Estática|132060","Diseño Vial 1|132116","Proyecto Arquitectónico con BIM|132150","Inglés V|150291"],
+    ["Física 3|132106","Tecnología de la Construcción|132118","Estadística Aplicada|100224","Dinámica|132155","Resistencia de Materiales|132179","Diseño Vial 2|132122","Inglés VI|150294"],
+    ["Tecnología del Concreto|200143","Costos y Presupuestos de Obras Civiles|132120","Mecánica de Suelos I|132117","Hidromecánica|132138","Análisis Estructural I|132121","Transporte y Sostenibilidad|132127","Modelado BIM en Edificaciones|132151","Electivo 1|","Inglés VII|150927"],
+    ["Mecánica de Suelos II|132137","Concreto Armado 1|132183","Programación y Control de Obras con BIM|132152","Ingeniería de Fluidos|132125","Análisis Estructural II|132126","Instalaciones Sanitarias y Eléctricas con BIM|132153","Electivo 2|","Inglés VIII|150298"],
+    ["Pavimentos|132091","Diseño y Construcción en Acero|132157","Supervisión y Gerencia de Proyectos|132156","Metodología de la Investigación FI|131030","Hidrología y Meteorología|132085","Ingeniería Antisísmica|132158","Seguridad y Salud en el Trabajo|100238","Inglés IX|150300"],
+    ["Desarrollo Sostenible de Construcciones|132159","Prácticas Preprofesionales de Ingeniería Civil|132134","Seminario de Investigación 1 Ingeniería Civil|132185","Abastecimiento de Agua y Alcantarillado|132067","Recursos Hídricos|132180","Electivo 3|","Inglés X|150303"],
+    ["BIM Management|132154","Sistemas de Gestión Ambiental|261216","Seminario de Investigación 2 Ingeniería Civil|132186","Puentes y Obras de Arte|132160","Ética Profesional y Normatividad en Construcción|132132","Gerencia de Proyectos|100226"]
+  ]
+};
+const OTRA = "Otra carrera (cursos a mano)";
 
 const num = v => { const x = parseFloat(String(v).replace(",", ".")); return isNaN(x) ? null : x; };
 
@@ -81,15 +113,18 @@ console.assert(calc({E1:"10",E2:"10",E3:"10",ec:["10",""]}).need.toFixed(2) === 
 
 let courses;
 try { courses = JSON.parse(localStorage.getItem(KEY)); } catch(e) {}
-if (!Array.isArray(courses)) courses = [NUEVO()];
+if (!Array.isArray(courses)) courses = [];
+let cfg = {};
+try { cfg = JSON.parse(localStorage.getItem(KEY + ".cfg")) || {}; } catch(e) {}
 
 function save(){
-  try { localStorage.setItem(KEY, JSON.stringify(courses)); } catch(e) {}
+  try { localStorage.setItem(KEY, JSON.stringify(courses)); localStorage.setItem(KEY + ".cfg", JSON.stringify(cfg)); } catch(e) {}
 }
 
 function el(tag, props = {}, kids = []){ const e = Object.assign(document.createElement(tag), props); e.append(...kids); return e; }
 
 function render(){
+  if (!courses.length) { list.replaceChildren(el("p", {className:"hint", textContent:"Elige tu carrera y ciclo y toca «Poner cursos», o agrega tus cursos abajo."})); return; }
   list.replaceChildren(...courses.map((c, i) => {
     const res = el("div");
     const inputs = [];
@@ -120,6 +155,7 @@ function render(){
 
     const card = el("section", {className:"card"}, [
       el("div", {className:"top"}, [name, del]),
+      ...(c.ciclo || c.code ? [el("div", {className:"meta", textContent:[c.ciclo && "Ciclo " + c.ciclo, c.code && "Cód. " + c.code].filter(Boolean).join(" · ")})] : []),
       el("div", {className:"lbl", textContent:"Exámenes"}),
       el("div", {className:"grid"}, [mk("E1","E1 10%"), mk("E2","E2 20%"), mk("E3","E3 20%"), mk("EF","EF 30%")]),
       el("div", {className:"lbl", textContent:"Evaluación continua (promedio = 20%)"}),
@@ -162,6 +198,38 @@ function paint(c, box){
 }
 
 newc.onclick = () => { courses.push(NUEVO()); save(); render(); list.lastChild.querySelector(".name").focus(); };
+
+// Carrera, ciclo y cursos de la malla
+const parse = s => { const [name, code] = s.split("|"); return {name, code}; };
+const tiene = (name, code) => courses.some(c => code ? c.code === code : c.name === name);
+function opciones(){
+  carrera.replaceChildren(...[...Object.keys(MALLAS), OTRA].map(k => el("option", {value:k, textContent:k})));
+  carrera.value = cfg.carrera in MALLAS || cfg.carrera === OTRA ? cfg.carrera : Object.keys(MALLAS)[0];
+  const malla = MALLAS[carrera.value];
+  ciclo.disabled = cargar.disabled = otro.disabled = addOtro.disabled = !malla;
+  ciclo.replaceChildren(...CICLOS.slice(0, malla ? malla.length : 0).map((r, i) => el("option", {value:i, textContent:"Ciclo " + r})));
+  if (cfg.ciclo != null && malla && cfg.ciclo < malla.length) ciclo.value = cfg.ciclo;
+  otro.replaceChildren(el("option", {value:"", textContent: malla ? "Elige un curso de la malla…" : "Sin malla: usa «Curso escrito a mano»"}),
+    ...(malla || []).map((cursos, i) => el("optgroup", {label:"Ciclo " + CICLOS[i]},
+      cursos.map(s => el("option", {value: i + "~" + s, textContent: parse(s).name})))));
+}
+carrera.onchange = () => { cfg.carrera = carrera.value; cfg.ciclo = null; save(); opciones(); };
+ciclo.onchange = () => { cfg.ciclo = +ciclo.value; save(); };
+cargar.onclick = () => {
+  const i = +ciclo.value, nuevos = MALLAS[carrera.value][i].map(parse).filter(c => !tiene(c.name, c.code));
+  courses.push(...nuevos.map(c => NUEVO(c.name, c.code, CICLOS[i])));
+  cfg.ciclo = i; save(); render();
+  cargar.textContent = nuevos.length ? "Listo ✓" : "Ya están";
+  setTimeout(() => cargar.textContent = "Poner cursos", 1500);
+};
+addOtro.onclick = () => {
+  if (!otro.value) return;
+  const [i, s] = otro.value.split("~"), c = parse(s);
+  if (!tiene(c.name, c.code)) { courses.push(NUEVO(c.name, c.code, CICLOS[+i])); save(); render(); }
+  otro.value = "";
+  list.lastChild.scrollIntoView({behavior:"smooth", block:"center"});
+};
+opciones();
 render();
 
 // Guarda la app en el teléfono para que abra sin internet.

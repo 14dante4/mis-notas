@@ -1,6 +1,6 @@
 // Guarda la app en el teléfono: abre sin internet y, si hay red, se actualiza sola.
 // Cambia VERSION cada vez que subas cambios para que los teléfonos bajen lo nuevo.
-const VERSION = "misnotas-v1";
+const VERSION = "misnotas-v2";
 const ARCHIVOS = ["./", "index.html", "manifest.webmanifest", "icon-180.png", "icon-192.png", "icon-512.png"];
 
 self.addEventListener("install", (e) => {
