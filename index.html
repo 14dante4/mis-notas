@@ -96,20 +96,21 @@ const OTRA = "Otra carrera (cursos a mano)";
 
 const num = v => { const x = parseFloat(String(v).replace(",", ".")); return isNaN(x) ? null : x; };
 
-// EC = promedio de las continuas ya escritas; las vacías se ignoran (aún no rendidas).
+// EC = promedio de las continuas; una continua vacía cuenta como 0 hasta que le pongas nota.
 function calc(c){
-  const ecs = c.ec.map(num).filter(x => x !== null);
-  const ecAvg = ecs.length ? ecs.reduce((a,b)=>a+b,0)/ecs.length : null;
+  const ecVals = c.ec.map(num);
+  const ecAvg = ecVals.length ? ecVals.reduce((a,b)=>a+(b ?? 0),0)/ecVals.length : null;
   const missing = [];
-  if (ecAvg === null) missing.push("EC");
+  ecVals.forEach((v,i) => { if (v === null) missing.push("EC"+(i+1)); });
   for (const k of ["E1","E2","E3"]) if (num(c[k]) === null) missing.push(k);
   const partial = W.EC*(ecAvg ?? 0) + W.E1*(num(c.E1) ?? 0) + W.E2*(num(c.E2) ?? 0) + W.E3*(num(c.E3) ?? 0);
   const ef = num(c.EF);
-  return {ecAvg, partial, missing, need:(PASS - partial)/W.EF, pf: ef === null ? null : partial + W.EF*ef};
+  const vacioTotal = ecVals.every(v => v === null) && num(c.E1) === null && num(c.E2) === null && num(c.E3) === null;
+  return {ecAvg, partial, missing, vacioTotal, need:(PASS - partial)/W.EF, pf: ef === null ? null : partial + W.EF*ef};
 }
 
-// autocomprobación: 10 en todo sin EF → lleva 7.00 → necesita 11.67
-console.assert(calc({E1:"10",E2:"10",E3:"10",ec:["10",""]}).need.toFixed(2) === "11.67", "calc falló");
+// autocomprobación: 10 en E1/E2/E3, una EC en 10 y otra vacía (cuenta 0) → EC prom 5 → lleva 6.00 → necesita 15.00
+console.assert(calc({E1:"10",E2:"10",E3:"10",ec:["10",""]}).need.toFixed(2) === "15.00", "calc falló");
 
 let courses;
 try { courses = JSON.parse(localStorage.getItem(KEY)); } catch(e) {}
@@ -174,7 +175,7 @@ function paint(c, box){
     cls = r.pf >= PASS ? "ok" : "bad";
     kids.push(el("span", {textContent:"Promedio final"}), el("b", {className:"big", textContent:f(r.pf)}),
       el("span", {textContent: r.pf >= PASS ? "Aprobado" : "Desaprobado"}));
-  } else if (r.missing.length === 4){
+  } else if (r.vacioTotal){
     cls = "warn";
     kids.push(el("span", {textContent:"Escribe tus notas"}), el("b", {className:"big", textContent:"–"}),
       el("span", {textContent:"y te digo cuánto necesitas en el EF"}));
@@ -233,7 +234,14 @@ opciones();
 render();
 
 // Guarda la app en el teléfono para que abra sin internet.
-if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => {});
+if ("serviceWorker" in navigator){
+  navigator.serviceWorker.register("sw.js").then(reg => reg.update().catch(() => {})).catch(() => {});
+  // Si hay una versión nueva publicada, se activa sola y recarga la página una vez.
+  let recargado = false;
+  navigator.serviceWorker.addEventListener("controllerchange", () => {
+    if (recargado) return; recargado = true; location.reload();
+  });
+}
 </script>
 </body>
 </html>
