@@ -118,6 +118,21 @@ if (!Array.isArray(courses)) courses = [];
 let cfg = {};
 try { cfg = JSON.parse(localStorage.getItem(KEY + ".cfg")) || {}; } catch(e) {}
 
+// Importar notas desde un enlace personal (?importar=...), una sola vez. Enlace privado: no compartir.
+(() => {
+  const p = new URLSearchParams(location.search);
+  const dato = p.get("importar");
+  if (!dato) return;
+  try {
+    const traidos = JSON.parse(decodeURIComponent(escape(atob(dato))));
+    if (Array.isArray(traidos) && traidos.length){
+      courses = traidos.map(c => ({...NUEVO(c.name, c.code, c.ciclo), ...c}));
+      save();
+    }
+  } catch(e) {}
+  history.replaceState(null, "", location.pathname); // para que no se reimporte al recargar
+})();
+
 function save(){
   try { localStorage.setItem(KEY, JSON.stringify(courses)); localStorage.setItem(KEY + ".cfg", JSON.stringify(cfg)); } catch(e) {}
 }
