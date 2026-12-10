@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mis Notas</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Mis Notas">
+<meta name="theme-color" content="#f2f2f7">
+<style>
+:root{--bg:#f2f2f7;--card:#fff;--txt:#1c1c1e;--sub:#6e6e73;--line:#e5e5ea;--blue:#0a84ff;--ok:#1f9d55;--warn:#d97706;--bad:#d92d20}
+@media (prefers-color-scheme:dark){:root{--bg:#000;--card:#1c1c1e;--txt:#f2f2f7;--sub:#98989f;--line:#2c2c2e}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--txt);font:16px/1.35 -apple-system,BlinkMacSystemFont,"SF Pro Text",system-ui,sans-serif}
+header{padding:20px 16px 8px;max-width:640px;margin:auto}
+h1{font-size:30px;margin:0}
+header p{margin:4px 0 0;color:var(--sub);font-size:14px}
+main{max-width:640px;margin:auto;padding:8px 12px 40px}
+.card{background:var(--card);border-radius:16px;padding:14px;margin:12px 0;box-shadow:0 1px 2px rgba(0,0,0,.06)}
+.top{display:flex;gap:8px;align-items:center}
+.name{flex:1;font-weight:700;font-size:17px;border:none;background:none;color:var(--txt);padding:4px 0;min-width:0}
+.name:focus{outline:none;border-bottom:2px solid var(--blue)}
+button{font:inherit;border:none;border-radius:10px;cursor:pointer}
+.x{background:none;color:var(--bad);font-size:14px;padding:6px 8px}
+.lbl{font-size:12px;color:var(--sub);font-weight:600;text-transform:uppercase;letter-spacing:.3px;margin:12px 0 6px}
+.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.f{display:flex;flex-direction:column;align-items:center;min-width:0}
+.f span{font-size:12px;color:var(--sub);margin-bottom:3px}
+input.n{width:100%;text-align:center;font:600 17px/1 inherit;font-family:inherit;padding:10px 2px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--txt);-moz-appearance:textfield}
+input.n::-webkit-outer-spin-button,input.n::-webkit-inner-spin-button{-webkit-appearance:none}
+input.n:focus{outline:2px solid var(--blue);border-color:transparent}
+input.n.low{color:var(--bad)}
+.ec{display:grid;grid-template-columns:repeat(auto-fill,minmax(64px,1fr));gap:8px}
+.ecw{position:relative}
+.ecw .rm{position:absolute;top:-6px;right:-6px;width:20px;height:20px;border-radius:50%;background:var(--sub);color:var(--card);font-size:13px;line-height:20px;padding:0}
+.add{background:var(--bg);color:var(--blue);font-weight:600;padding:10px;border:1px dashed var(--blue)}
+.res{margin-top:14px;border-radius:12px;padding:12px;font-size:15px}
+.res b.big{display:block;font-size:28px;margin:2px 0}
+.res.ok{background:rgba(31,157,85,.12);color:var(--ok)}
+.res.warn{background:rgba(217,119,6,.12);color:var(--warn)}
+.res.bad{background:rgba(217,45,32,.12);color:var(--bad)}
+.res small{display:block;color:var(--sub);margin-top:4px}
+.new{width:100%;background:var(--blue);color:#fff;font-weight:600;padding:14px;font-size:17px}
+.foot{color:var(--sub);font-size:12px;text-align:center;margin-top:16px}
+</style>
+</head>
+<body>
+<header>
+  <h1>Mis Notas</h1>
+  <p>PF = EC 20% + E1 10% + E2 20% + E3 20% + EF 30% · Apruebas con 10.5</p>
+</header>
+<main>
+  <div id="list"></div>
+  <button class="new" id="newc">+ Agregar curso</button>
+  <p class="foot" id="sync">Tus notas se guardan en este teléfono · funciona sin internet</p>
+</main>
+<script>
+const W = {EC:.2, E1:.1, E2:.2, E3:.2, EF:.3}, PASS = 10.5, KEY = "misnotas.v1";
+const NUEVO = () => ({name:"", E1:"", E2:"", E3:"", EF:"", ec:["","","",""]});
+
+const num = v => { const x = parseFloat(String(v).replace(",", ".")); return isNaN(x) ? null : x; };
+
+// EC = promedio de las continuas ya escritas; las vacías se ignoran (aún no rendidas).
+function calc(c){
+  const ecs = c.ec.map(num).filter(x => x !== null);
+  const ecAvg = ecs.length ? ecs.reduce((a,b)=>a+b,0)/ecs.length : null;
+  const missing = [];
+  if (ecAvg === null) missing.push("EC");
+  for (const k of ["E1","E2","E3"]) if (num(c[k]) === null) missing.push(k);
+  const partial = W.EC*(ecAvg ?? 0) + W.E1*(num(c.E1) ?? 0) + W.E2*(num(c.E2) ?? 0) + W.E3*(num(c.E3) ?? 0);
+  const ef = num(c.EF);
+  return {ecAvg, partial, missing, need:(PASS - partial)/W.EF, pf: ef === null ? null : partial + W.EF*ef};
+}
+
+// autocomprobación: 10 en todo sin EF → lleva 7.00 → necesita 11.67
+console.assert(calc({E1:"10",E2:"10",E3:"10",ec:["10",""]}).need.toFixed(2) === "11.67", "calc falló");
+
+let courses;
+try { courses = JSON.parse(localStorage.getItem(KEY)); } catch(e) {}
+if (!Array.isArray(courses)) courses = [NUEVO()];
+
+function save(){
+  try { localStorage.setItem(KEY, JSON.stringify(courses)); } catch(e) {}
+}
+
+function el(tag, props = {}, kids = []){ const e = Object.assign(document.createElement(tag), props); e.append(...kids); return e; }
+
+function render(){
+  list.replaceChildren(...courses.map((c, i) => {
+    const res = el("div");
+    const inputs = [];
+    const upd = () => { paint(c, res); inputs.forEach(x => x.classList.toggle("low", num(x.value) !== null && num(x.value) < PASS)); save(); };
+    const mk = (k, l) => {
+      const inp = el("input", {className:"n", type:"text", inputMode:"decimal", value:c[k], placeholder:"–"});
+      inp.oninput = () => { c[k] = inp.value; upd(); };
+      inputs.push(inp);
+      return el("label", {className:"f"}, [el("span", {textContent:l}), inp]);
+    };
+
+    const name = el("input", {className:"name", value:c.name, placeholder:"Nombre del curso"});
+    name.oninput = () => { c.name = name.value; save(); };
+    const del = el("button", {className:"x", textContent:"Eliminar"});
+    del.onclick = () => { if (del.dataset.sure) { courses.splice(i,1); save(); render(); } else { del.dataset.sure = 1; del.textContent = "¿Seguro?"; } };
+
+    const ecBox = el("div", {className:"ec"}, c.ec.map((v, j) => {
+      const inp = el("input", {className:"n", type:"text", inputMode:"decimal", value:v, placeholder:"EC"+(j+1), ariaLabel:"EC"+(j+1)});
+      inp.oninput = () => { c.ec[j] = inp.value; upd(); };
+      inputs.push(inp);
+      const rm = el("button", {className:"rm", textContent:"×", ariaLabel:"Quitar EC"+(j+1)});
+      rm.onclick = () => { c.ec.splice(j,1); save(); render(); };
+      return el("div", {className:"ecw"}, [inp, rm]);
+    }));
+    const add = el("button", {className:"add", textContent:"+ EC"});
+    add.onclick = () => { c.ec.push(""); save(); render(); };
+    ecBox.append(add);
+
+    const card = el("section", {className:"card"}, [
+      el("div", {className:"top"}, [name, del]),
+      el("div", {className:"lbl", textContent:"Exámenes"}),
+      el("div", {className:"grid"}, [mk("E1","E1 10%"), mk("E2","E2 20%"), mk("E3","E3 20%"), mk("EF","EF 30%")]),
+      el("div", {className:"lbl", textContent:"Evaluación continua (promedio = 20%)"}),
+      ecBox, res
+    ]);
+    upd();
+    return card;
+  }));
+}
+
+function paint(c, box){
+  const r = calc(c), f = x => x.toFixed(2);
+  const kids = [];
+  let cls;
+  if (r.pf !== null){
+    cls = r.pf >= PASS ? "ok" : "bad";
+    kids.push(el("span", {textContent:"Promedio final"}), el("b", {className:"big", textContent:f(r.pf)}),
+      el("span", {textContent: r.pf >= PASS ? "Aprobado" : "Desaprobado"}));
+  } else if (r.missing.length === 4){
+    cls = "warn";
+    kids.push(el("span", {textContent:"Escribe tus notas"}), el("b", {className:"big", textContent:"–"}),
+      el("span", {textContent:"y te digo cuánto necesitas en el EF"}));
+  } else if (r.need <= 0){
+    cls = "ok";
+    kids.push(el("span", {textContent:"En el final necesitas"}), el("b", {className:"big", textContent:"0"}),
+      el("span", {textContent:"Ya aprobaste aunque saques 0 en el EF"}));
+  } else if (r.need > 20){
+    cls = "bad";
+    kids.push(el("span", {textContent:"En el final necesitarías"}), el("b", {className:"big", textContent:f(r.need)}),
+      el("span", {textContent:"No alcanza ni con 20 en el EF"}));
+  } else {
+    cls = r.need > 14 ? "warn" : "ok";
+    kids.push(el("span", {textContent:"En el final necesitas"}), el("b", {className:"big", textContent:f(r.need)}),
+      el("span", {textContent:"para llegar a 10.5"}));
+  }
+  const det = "Promedio EC: " + (r.ecAvg === null ? "–" : f(r.ecAvg)) + " · Llevas " + f(r.partial) + " de 14.00 posibles sin el EF";
+  kids.push(el("small", {textContent: det + (r.missing.length ? " · Sin nota (cuenta como 0): " + r.missing.join(", ") : "")}));
+  box.className = "res " + cls;
+  box.replaceChildren(...kids);
+}
+
+newc.onclick = () => { courses.push(NUEVO()); save(); render(); list.lastChild.querySelector(".name").focus(); };
+render();
+
+// Guarda la app en el teléfono para que abra sin internet.
+if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => {});
+</script>
+</body>
+</html>
